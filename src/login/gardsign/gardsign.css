@@ -1,0 +1,592 @@
+/*
+ * The gardsign theme: Tekentool's sign-in screen (assets/styles/site/auth.css there, the `au-*`
+ * classes), ported value for value. Everything is under .gs / .gs-body so the keycloakify-starter
+ * theme's global rules in ../index.css do not reach in and these do not reach out.
+ *
+ * Keycloak's other pages (register, reset password, update password, OTP, info, error) are
+ * keycloakify's DefaultPage without its default CSS: their markup carries the bare kc*Class names,
+ * styled at the end of this file.
+ */
+
+html.gs-html,
+body.gs-body {
+    margin: 0;
+    min-height: 100%;
+    background-color: #2e431f;
+}
+
+body.gs-body {
+    font-family: "objektiv-mk1", "Manrope", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #f2f6f3;
+    -webkit-font-smoothing: antialiased;
+}
+
+.gs {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ── Ground: the garden photograph, calmed on the right where the card sits ── */
+.gs-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background-color: #2e431f;
+    background-image: var(--gs-bg-land);
+    background-size: cover;
+    background-position: center;
+}
+@media (orientation: portrait) {
+    .gs-bg {
+        background-image: var(--gs-bg-port);
+    }
+}
+.gs-bg__scrim {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(to bottom, rgba(6, 16, 11, 0.62) 0, rgba(6, 16, 11, 0.38) 76px, rgba(6, 16, 11, 0) 190px),
+        linear-gradient(to top, rgba(6, 16, 11, 0.56) 0, rgba(6, 16, 11, 0.3) 58px, rgba(6, 16, 11, 0) 170px),
+        linear-gradient(90deg, rgba(6, 16, 11, 0) 0, rgba(6, 16, 11, 0) 35%, rgba(6, 16, 11, 0.3) 75%, rgba(6, 16, 11, 0.44) 100%),
+        rgba(6, 16, 11, 0.04);
+}
+
+/* ── Bar: the wordmark left, the languages right ── */
+.gs-nav {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 72px;
+    padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
+}
+.gs-logo {
+    display: block;
+    width: 134px;
+    height: auto;
+}
+.gs-langs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    min-width: 0;
+    gap: 2px;
+}
+.gs-langs a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: #c2ccc6;
+    text-decoration: none;
+}
+.gs-langs a:hover,
+.gs-langs a:focus-visible {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #fff;
+}
+.gs-langs a.is-active {
+    color: #fff;
+    font-weight: 700;
+}
+
+/* ── The card ── */
+.gs-main {
+    position: relative;
+    z-index: 1;
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    max-width: 736px;
+    margin: 0 auto;
+    padding: 26px 16px 40px;
+    box-sizing: border-box;
+}
+@media (min-width: 1180px) {
+    .gs-main {
+        margin-right: max(40px, 32vw - 220px);
+        margin-left: auto;
+    }
+}
+.gs-card {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: calc(clamp(416px, 26vw, 600px) + 2 * clamp(32px, 2.2vw, 48px));
+    margin: 0 auto;
+    padding: clamp(24px, 2.2vw, 48px);
+    background-color: rgba(5, 28, 18, 0.62);
+    -webkit-backdrop-filter: blur(24px) saturate(115%);
+    backdrop-filter: blur(24px) saturate(115%);
+    border-radius: 18px;
+    box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
+        0 18px 48px rgba(2, 12, 7, 0.34);
+    color: #f2f6f3;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .gs-card {
+        background-color: rgba(5, 28, 18, 0.88);
+    }
+}
+@media (max-width: 479px) {
+    .gs-card {
+        max-width: none;
+    }
+}
+
+.gs-welcome {
+    margin: 0;
+    font-size: clamp(30px, 2.1vw, 40px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: #f2f6f3;
+}
+.gs-lead {
+    margin: 8px 0 0;
+    font-size: clamp(15px, 1.05vw, 17px);
+    line-height: 1.5;
+    color: #b9c7be;
+}
+.gs-attempted {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 17px;
+    font-weight: 700;
+    word-break: break-word;
+}
+
+.gs-alert {
+    margin: 18px 0 0;
+    padding: 12px 14px;
+    border-radius: 11px;
+    font-size: 14px;
+    line-height: 1.45;
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #f2f6f3;
+}
+.gs-alert--error {
+    background-color: rgba(214, 69, 65, 0.22);
+    color: #ffe1df;
+}
+.gs-alert--success {
+    background-color: rgba(143, 231, 180, 0.16);
+    color: #d9f8e6;
+}
+.gs-alert--warning {
+    background-color: rgba(240, 190, 90, 0.2);
+    color: #fff1d1;
+}
+
+/* ── Fields: the label sits inside the box and floats up when there is something in it ── */
+.gs-form {
+    display: flex;
+    flex-direction: column;
+    margin-top: 26px;
+}
+.gs-form > .gs-alert {
+    margin: 0 0 18px;
+}
+.gs-field {
+    position: relative;
+}
+.gs-field + .gs-field {
+    margin-top: 16px;
+}
+.gs-input {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-height: clamp(62px, 4.2vw, 74px);
+    padding: clamp(26px, 1.9vw, 32px) 52px clamp(9px, 0.7vw, 13px) 17px;
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #f2f6f3;
+    background-color: rgba(3, 18, 12, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 11px;
+    outline: 0;
+    transition:
+        border-color 0.15s ease,
+        background-color 0.15s ease,
+        box-shadow 0.15s ease;
+}
+.gs-input:focus {
+    background-color: rgba(3, 18, 12, 0.72);
+    border-color: rgba(255, 255, 255, 0.62);
+    box-shadow: 0 0 0 3px rgba(143, 231, 180, 0.3);
+}
+.gs-input[aria-invalid="true"] {
+    border-color: rgba(255, 150, 140, 0.7);
+}
+.gs-input:-webkit-autofill {
+    -webkit-text-fill-color: #f2f6f3;
+    -webkit-box-shadow: 0 0 0 1000px #0b2418 inset;
+    caret-color: #f2f6f3;
+}
+.gs-label {
+    position: absolute;
+    left: 17px;
+    right: 52px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 15px;
+    font-weight: 500;
+    color: #b9c7be;
+    pointer-events: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition:
+        top 0.14s ease,
+        font-size 0.14s ease,
+        color 0.14s ease,
+        transform 0.14s ease;
+}
+.gs-input:focus + .gs-label,
+.gs-input:not(:placeholder-shown) + .gs-label,
+.gs-input:-webkit-autofill + .gs-label {
+    top: 11px;
+    transform: none;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #f2f6f3;
+}
+.gs-field__icon,
+.gs-eye {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #b9c7be;
+}
+.gs-field__icon {
+    right: 17px;
+    pointer-events: none;
+}
+.gs-eye {
+    right: 4px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    cursor: pointer;
+}
+.gs-eye:hover {
+    color: #f2f6f3;
+}
+.gs-eye__slash {
+    opacity: 0;
+}
+.gs-eye.is-on .gs-eye__slash {
+    opacity: 1;
+}
+
+.gs-aside {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-top: 10px;
+}
+.gs-check {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #b9c7be;
+    cursor: pointer;
+}
+.gs-check input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+.gs-check__box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    box-sizing: border-box;
+    border: 1.5px solid rgba(255, 255, 255, 0.34);
+    border-radius: 5px;
+    background-color: rgba(3, 18, 12, 0.5);
+    color: transparent;
+    transition:
+        background-color 0.13s ease,
+        border-color 0.13s ease,
+        color 0.13s ease;
+}
+.gs-check input:checked + .gs-check__box {
+    border-color: #157a45;
+    background-color: #157a45;
+    color: #fff;
+}
+
+.gs-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #8fe7b4;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.gs-link:hover {
+    color: #fff;
+}
+.gs-link--quiet {
+    align-self: center;
+    margin-top: 6px;
+    color: #c2ccc6;
+}
+
+.gs-submit,
+.gs .kcButtonPrimaryClass {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: clamp(52px, 3.6vw, 62px);
+    margin-top: 18px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: 11px;
+    background-color: #157a45;
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+}
+.gs-submit:hover,
+.gs .kcButtonPrimaryClass:hover {
+    background-color: #116237;
+}
+.gs-submit:disabled {
+    opacity: 0.7;
+    cursor: progress;
+}
+
+.gs-more {
+    display: flex;
+    flex-direction: column;
+    margin-top: 12px;
+}
+.gs-or {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: #b9c7be;
+}
+.gs-or::before,
+.gs-or::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.14);
+}
+.gs-secondary,
+.gs .kcButtonDefaultClass {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 12px;
+    padding: 0 18px;
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    border-radius: 11px;
+    background-color: rgba(255, 255, 255, 0.07);
+    font: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #f2f6f3;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+}
+.gs-secondary:hover,
+.gs .kcButtonDefaultClass:hover {
+    border-color: rgba(255, 255, 255, 0.7);
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #fff;
+}
+
+.gs-textbutton {
+    margin-top: 12px;
+    padding: 0;
+    min-height: 44px;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: #8fe7b4;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.gs a:focus-visible,
+.gs button:focus-visible,
+.gs input:focus-visible + .gs-check__box {
+    outline: 2px solid #8fe7b4;
+    outline-offset: 2px;
+}
+
+/* ── Keycloak's other pages (DefaultPage, no default CSS): the bare kc*Class names ── */
+.gs #kc-content form {
+    display: flex;
+    flex-direction: column;
+    margin-top: 22px;
+}
+.gs .kcFormGroupClass {
+    display: flex;
+    flex-direction: column;
+    margin-top: 14px;
+}
+.gs .kcLabelWrapperClass {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+}
+.gs .kcLabelClass {
+    display: block;
+    margin: 0 0 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #f2f6f3;
+}
+.gs .kcInputClass {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 16px;
+    font: inherit;
+    font-size: 16px;
+    color: #f2f6f3;
+    background-color: rgba(3, 18, 12, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 11px;
+    outline: 0;
+}
+.gs .kcInputClass:focus {
+    border-color: rgba(255, 255, 255, 0.62);
+    box-shadow: 0 0 0 3px rgba(143, 231, 180, 0.3);
+}
+.gs .kcInputErrorMessageClass {
+    display: block;
+    margin-top: 6px;
+    font-size: 13px;
+    color: #ffb4ad;
+}
+.gs .kcInputHelperTextBeforeClass,
+.gs .kcInputHelperTextAfterClass,
+.gs .kcFormHelperClass {
+    font-size: 13px;
+    color: #b9c7be;
+}
+.gs .kcInputGroup {
+    position: relative;
+    display: flex;
+}
+.gs .kcInputGroup .kcFormPasswordVisibilityButtonClass {
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: none;
+    color: #b9c7be;
+    cursor: pointer;
+}
+.gs .kcFormOptionsClass,
+.gs .kcFormOptionsWrapperClass {
+    font-size: 13.5px;
+    color: #b9c7be;
+}
+.gs .kcFormOptionsWrapperClass a,
+.gs #kc-content a:not(.gs-secondary):not(.kcButtonDefaultClass) {
+    color: #8fe7b4;
+    text-underline-offset: 3px;
+}
+.gs #kc-form-buttons {
+    display: flex;
+    flex-direction: column;
+}
+.gs .kcButtonBlockClass {
+    width: 100%;
+}
+.gs #kc-info {
+    margin-top: 18px;
+    font-size: 13.5px;
+    color: #b9c7be;
+}
+.gs #kc-info a {
+    color: #8fe7b4;
+}
+.gs input[type="checkbox"] {
+    -webkit-appearance: auto;
+    appearance: auto;
+    accent-color: #157a45;
+    width: 18px;
+    height: 18px;
+    border: 0;
+}
+.gs input[type="checkbox"]::after {
+    content: none;
+}
+.gs input[type="radio"] {
+    accent-color: #157a45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gs *,
+    .gs *::before,
+    .gs *::after {
+        transition: none !important;
+    }
+}

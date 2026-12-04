@@ -5,12 +5,14 @@ import type { KcContext } from "./KcContext";
 import { useI18n } from "./i18n";
 import DefaultPage from "keycloakify/login/DefaultPage";
 import Template from "./Template";
+import GardsignTemplate from "./gardsign/Template";
 //import { twMerge } from "tailwind-merge";
 
 const UserProfileFormFields = lazy(
     () => import("keycloakify/login/UserProfileFormFields")
 );
 const Login = lazy(() => import("./pages/Login"));
+const GardsignLogin = lazy(() => import("./gardsign/Login"));
 
 const doMakeUserConfirmPassword = true;
 
@@ -22,6 +24,23 @@ export default function KcPage(props: { kcContext: KcContext }) {
     return (
         <Suspense>
             {(() => {
+                // The gardsign theme (the app.gardsign.com look), chosen per client in Keycloak
+                // (Clients > … > Login settings > Login theme). Its own CSS, none of Keycloak's.
+                if (kcContext.themeName === "gardsign") {
+                    return kcContext.pageId === "login.ftl" ? (
+                        <GardsignLogin {...{ kcContext, i18n, classes: {} }} Template={GardsignTemplate} doUseDefaultCss={false} />
+                    ) : (
+                        <DefaultPage
+                            kcContext={kcContext}
+                            i18n={i18n}
+                            classes={{}}
+                            Template={GardsignTemplate}
+                            doUseDefaultCss={false}
+                            UserProfileFormFields={UserProfileFormFields}
+                            doMakeUserConfirmPassword={doMakeUserConfirmPassword}
+                        />
+                    );
+                }
                 switch (kcContext.pageId) {
                     case "login.ftl":
                         return (
