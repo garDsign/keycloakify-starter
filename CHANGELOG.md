@@ -1,5 +1,9 @@
 # Changelog
 
+## 12.0.7
+
+- E-mail theme: the garDsign layout now follows the mails made in garDnxt-Admin's mail builder: a white card on light grey, a dark green header with the new logo and a dark green footer with the year. The yourgrow layout and all texts are unchanged.
+
 ## 12.0.6
 
 - E-mail theme (`src/email`): the mails the login sends itself (confirm your e-mail address, choose a new password, finish your account) get our own layout and our own text in nl, en, de and fr. It is bundled as the `email` theme of both theme names; a realm uses it once **Realm settings > Themes > Email theme** is set to `keycloakify-starter`. Until then nothing changes. See "E-mail theme" in the README.
