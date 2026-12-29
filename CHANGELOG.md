@@ -1,5 +1,9 @@
 # Changelog
 
+## 12.0.9
+
+- gardsign login theme: the second button on the light pages ("Add to existing account", "Review profile", Cancel) was white on white; it is readable now.
+
 ## 12.0.8
 
 - Staff log in on the same page as everyone else: a `@gardsign.com` address goes on to the staff login (the realm's identity provider with alias `staff`), when it is typed without a password, when its password is refused here, or when an app sends it along. That provider never shows as a button. Without the provider nothing changes. See "Staff login" in the README.
