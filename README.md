@@ -36,6 +36,17 @@ npm run build-keycloak-theme
 Note that by default Keycloakify generates multiple .jar files for different versions of Keycloak.  
 You can customize this behavior, see documentation [here](https://docs.keycloakify.dev/targeting-specific-keycloak-versions).
 
+# Staff login
+
+Staff have their account in the `staff` realm and customers in `yourgrow`. In `yourgrow` the staff realm is an identity
+provider with alias `staff`. `src/login/staff.ts` leaves it out of the buttons and sends a staff address on to it; the
+domains that count as staff are in that file.
+
+-   Release this theme before adding the provider: an older theme shows it as a button to every customer.
+-   Leave **Trust Email** off on the provider. tekentool finds a person by e-mail address, so a trusted address would open a
+    customer's account for whoever has that address in the staff realm.
+-   The two realms trust each other by key (`private_key_jwt`, the client's JWKS URL), so there is no secret to keep.
+
 # E-mail theme
 
 `src/email` is the theme for the mails Keycloak sends itself. Keycloakify bundles it as the `email` theme of every
