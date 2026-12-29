@@ -1,5 +1,9 @@
 # Changelog
 
+## 12.0.8
+
+- Staff log in on the same page as everyone else: a `@gardsign.com` address goes on to the staff login (the realm's identity provider with alias `staff`), when it is typed without a password, when its password is refused here, or when an app sends it along. That provider never shows as a button. Without the provider nothing changes. See "Staff login" in the README.
+
 ## 12.0.7
 
 - E-mail theme: the garDsign layout now follows the mails made in garDnxt-Admin's mail builder: a white card on light grey, a dark green header with the new logo and a dark green footer with the year. The yourgrow layout and all texts are unchanged.

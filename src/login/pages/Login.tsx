@@ -5,6 +5,7 @@ import type { PageProps } from "keycloakify/login/pages/PageProps";
 import { getKcClsx, type KcClsx } from "keycloakify/login/lib/kcClsx";
 import type { KcContext } from "../KcContext";
 import type { I18n } from "../i18n";
+import { publicProviders } from "../staff";
 
 export default function Login(props: PageProps<Extract<KcContext, { pageId: "login.ftl" }>, I18n>) {
     const { kcContext, i18n, doUseDefaultCss, Template, classes } = props;
@@ -14,9 +15,11 @@ export default function Login(props: PageProps<Extract<KcContext, { pageId: "log
         classes
     });
 
-    const { social, realm, url, usernameHidden, login, auth, registrationDisabled, messagesPerField } = kcContext;
+    const { realm, url, usernameHidden, login, auth, registrationDisabled, messagesPerField } = kcContext;
 
     const [isLoginButtonDisabled, setIsLoginButtonDisabled] = useState(false);
+
+    const providers = publicProviders(kcContext);
 
     const socialProviderDisplay: Record<string, { label: string; icon: JSX.Element }> = {
         google: {
@@ -75,8 +78,8 @@ export default function Login(props: PageProps<Extract<KcContext, { pageId: "log
                                     </div>
 
                                     <div>
-                                        {social?.providers !== undefined && social.providers.length !== 0 ? (
-                                            social.providers.map((p) => {
+                                        {providers.length !== 0 ? (
+                                            providers.map((p) => {
                                                 const display = socialProviderDisplay[p.alias] ?? defaultSocialDisplay(p.alias);
                                                 return (
                                                     <a

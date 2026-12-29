@@ -3,6 +3,7 @@ import { kcSanitize } from "keycloakify/lib/kcSanitize";
 import type { PageProps } from "keycloakify/login/pages/PageProps";
 import type { KcContext } from "../KcContext";
 import type { I18n } from "../i18n";
+import { publicProviders, staffLoginUrl } from "../staff";
 
 /** The client whose own password form stays reachable from here (Tekentool's fallback login). */
 const EDITOR_CLIENT_ID = "tekentool";
@@ -14,17 +15,20 @@ const EDITOR_CLIENT_ID = "tekentool";
  */
 export default function Login(props: PageProps<Extract<KcContext, { pageId: "login.ftl" }>, I18n>) {
     const { kcContext, i18n, doUseDefaultCss, Template, classes } = props;
-    const { social, realm, url, usernameHidden, login, auth, registrationDisabled, messagesPerField, client } = kcContext;
+    const { realm, url, usernameHidden, login, auth, registrationDisabled, messagesPerField, client } = kcContext;
     const { msg, msgStr, advancedMsgStr } = i18n;
 
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [username, setUsername] = useState(login.username ?? "");
     const [isRevealed, toggleRevealed] = useReducer((v: boolean) => !v, false);
 
     const serverError = messagesPerField.existsError("username", "password") ? messagesPerField.getFirstError("username", "password") : undefined;
     // The app's words for a wrong e-mail or password (Symfony's "Invalid credentials."); anything else,
     // a locked or disabled account, keeps Keycloak's own message.
     const fieldError = serverError !== undefined && serverError === msgStr("invalidUserMessage") ? msgStr("gsInvalidCredentials") : serverError;
-    const providers = social?.providers ?? [];
+    const providers = publicProviders(kcContext);
+    // Staff log in with their address alone: their password belongs to the staff login.
+    const staffUrl = staffLoginUrl(kcContext, username);
     // Only for the editor, and only when its client has a base URL in Keycloak (Clients > tekentool >
     // Home URL): the way back to Tekentool's own password form, for an account yourgrow does not know.
     // Keycloak's ClientBean has baseUrl; keycloakify's KcContext type leaves it out.
@@ -37,13 +41,19 @@ export default function Login(props: PageProps<Extract<KcContext, { pageId: "log
             <p className="au-lead">{msg("gsLead")}</p>
 
             {realm.password && (
-                <form id="kc-form-login" className="au-form" action={url.loginAction} method="post" onSubmit={() => setIsSubmitting(true)}>
+                <form id="kc-form-login" className="au-form" action={url.loginAction} method="post" onSubmit={e => {
+                        setIsSubmitting(true);
+                        if (staffUrl && !new FormData(e.currentTarget).get("password")) {
+                            e.preventDefault();
+                            window.location.assign(staffUrl);
+                        }
+                    }}>
                     {fieldError !== undefined && <p className="au-alert error-message" role="alert" dangerouslySetInnerHTML={{ __html: kcSanitize(fieldError) }} />}
 
                     {!usernameHidden && (
                         <div className="au-field">
                             <div className="au-control au-control--icon">
-                                <input type="text" className="form-control username-input" id="username" name="username" defaultValue={login.username ?? ""} required placeholder=" " autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoFocus aria-invalid={fieldError !== undefined} />
+                                <input type="text" className="form-control username-input" id="username" name="username" value={username} onChange={e => setUsername(e.target.value)} required placeholder=" " autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoFocus aria-invalid={fieldError !== undefined} />
                                 <label className="au-label" htmlFor="username">
                                     {msg("gsEmail")}
                                 </label>
@@ -59,7 +69,7 @@ export default function Login(props: PageProps<Extract<KcContext, { pageId: "log
 
                     <div className="au-field">
                         <div className="au-control au-control--eye">
-                            <input type={isRevealed ? "text" : "password"} className="form-control password-input" id="password" name="password" required placeholder=" " autoComplete="current-password" autoFocus={usernameHidden} aria-invalid={fieldError !== undefined} />
+                            <input type={isRevealed ? "text" : "password"} className="form-control password-input" id="password" name="password" required={!staffUrl} placeholder=" " autoComplete="current-password" autoFocus={usernameHidden} aria-invalid={fieldError !== undefined} />
                             <label className="au-label" htmlFor="password">
                                 {msg("gsPassword")}
                             </label>
